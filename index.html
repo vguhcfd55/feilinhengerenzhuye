@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>个人主页</title>
+<style>
+  :root{
+    --bg-img: url('背景.jpg');
+    --avatar-img: url('头像.jpg');
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    height:100%;
+    overflow:hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+                 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color:#fff;
+    background:
+      radial-gradient(1200px 800px at 15% 10%, #223055 0%, transparent 55%),
+      radial-gradient(1000px 700px at 85% 90%, #2b2350 0%, transparent 55%),
+      #0a0e1a;
+  }
+
+  .bg-layer{
+    position: fixed; inset:0; z-index:0;
+    background-image: var(--bg-img);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transform: scale(1.02);
+  }
+  .bg-layer::after{
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(180deg,
+      rgba(6,10,22,.30) 0%,
+      rgba(6,10,22,.45) 55%,
+      rgba(6,10,22,.72) 100%);
+  }
+
+  .rotate-hint{
+    position: fixed; inset:0; z-index: 999;
+    display:none;
+    flex-direction:column; align-items:center; justify-content:center;
+    gap: 22px; padding: 32px; text-align:center;
+    background:#0a0e1a;
+  }
+  .rotate-hint .phone{
+    font-size: 56px;
+    animation: rotatePhone 1.8s ease-in-out infinite;
+  }
+  @keyframes rotatePhone{
+    0%,40%{ transform: rotate(0deg); }
+    60%,100%{ transform: rotate(90deg); }
+  }
+  .rotate-hint h2{ font-size: 1.25rem; font-weight: 600; }
+  .rotate-hint p{ color:#8b93a7; font-size:.95rem; }
+
+  @media (orientation: portrait) and (max-width: 900px){
+    .rotate-hint{ display:flex; }
+  }
+
+  .top-nav{
+    position: fixed; top: 14px; right: 16px; z-index: 60;
+    display: flex; gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.10);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 10px 30px -10px rgba(0,0,0,.5);
+  }
+  .nav-btn{
+    font: inherit; font-size:.85rem; font-weight:500;
+    color: rgba(255,255,255,.72);
+    background: transparent; border:none; cursor:pointer;
+    padding: 8px 16px; border-radius: 999px;
+    transition: all .25s ease;
+    white-space: nowrap;
+  }
+  .nav-btn:hover{ color:#fff; background: rgba(255,255,255,.10); }
+  .nav-btn.active{
+    color:#0b1020;
+    background: rgba(255,255,255,.92);
+    box-shadow: 0 6px 16px -6px rgba(0,0,0,.5);
+  }
+
+  .page{
+    position: fixed; inset:0; z-index: 10;
+    display: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .page.active{ display: block; }
+
+  .home-inner{
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(10px, 2vh, 22px);
+    padding: 8vh 5vw 5vh;
+    text-align: center;
+  }
+
+  .avatar-wrap{
+    position: relative;
+    width: clamp(92px, 17vh, 156px);
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+  }
+  .avatar-blur{
+    position:absolute; inset:-14%;
+    border-radius:50%;
+    background-image: var(--avatar-img);
+    background-size: cover;
+    background-position: center;
+    background-color:#2b3350;
+    filter: blur(16px) saturate(1.5) brightness(1.1);
+    opacity:.85;
+    z-index:0;
+  }
+  .avatar-glow{
+    position:absolute; inset:-28%;
+    border-radius:50%;
+    background: radial-gradient(circle at 50% 50%,
+      rgba(120,180,255,.55) 0%,
+      rgba(150,120,255,.30) 42%,
+      rgba(120,180,255,0) 70%);
+    filter: blur(24px);
+    z-index:0;
+    animation: breathe 5s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{ opacity:.55; transform: scale(.96); }
+    50%{ opacity:.95; transform: scale(1.06); }
+  }
+  .avatar{
+    position:absolute; inset:0;
+    border-radius:50%;
+    background-image: var(--avatar-img);
+    background-size: cover;
+    background-position: center;
+    background-color:#26304d;
+    border: 3px solid rgba(255,255,255,.65);
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,.18),
+      0 0 0 10px rgba(255,255,255,.06),
+      0 18px 50px -12px rgba(0,0,0,.65),
+      0 0 46px rgba(130,180,255,.45),
+      inset 0 0 28px rgba(0,0,0,.35);
+    z-index:1;
+  }
+  .avatar::after{
+    content:'';
+    position:absolute; inset:0;
+    border-radius:50%;
+    background: radial-gradient(circle at 32% 26%,
+      rgba(255,255,255,.35), rgba(255,255,255,0) 45%);
+    pointer-events:none;
+  }
+
+  .name{
+    font-size: clamp(1.35rem, 3.4vh, 2.1rem);
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-shadow: 0 4px 24px rgba(0,0,0,.5);
+  }
+  .tagline{
+    font-size: clamp(.78rem, 1.7vh, .98rem);
+    color: rgba(255,255,255,.72);
+    letter-spacing: .06em;
+    margin-top: -6px;
+  }
+
+  .cards{
+    width: min(880px, 92vw);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(10px, 1.6vw, 18px);
+    margin-top: clamp(6px, 1.5vh, 16px);
+  }
+  @media (max-width: 620px){
+    .cards{ grid-template-columns: 1fr; }
+  }
+
+  .glass{
+    position: relative;
+    background: rgba(255,255,255,.14);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    backdrop-filter: blur(26px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.28);
+    border-radius: 24px;
+    box-shadow:
+      0 24px 50px -20px rgba(0,0,0,.65),
+      inset 0 1px 0 rgba(255,255,255,.45);
+    overflow: hidden;
+  }
+  .glass::before{
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(150deg, rgba(255,255,255,.22), rgba(255,255,255,0) 45%);
+    pointer-events:none;
+  }
+
+  .card{
+    padding: clamp(14px, 2.4vh, 24px) clamp(16px, 2.4vw, 26px);
+    text-align: left;
+  }
+  .card h3{
+    position: relative; z-index:1;
+    font-size: clamp(.9rem, 1.9vh, 1.05rem);
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card p{
+    position: relative; z-index:1;
+    font-size: clamp(.76rem, 1.6vh, .9rem);
+    line-height: 1.75;
+    color: rgba(255,255,255,.78);
+  }
+  .contact-list{
+    position: relative; z-index:1;
+    list-style:none;
+    display: flex; flex-direction: column; gap: 7px;
+    font-size: clamp(.76rem, 1.6vh, .9rem);
+    color: rgba(255,255,255,.78);
+  }
+  .contact-list li{ display:flex; align-items:center; gap:8px; }
+  .contact-list a{
+    color: rgba(190,215,255,.95);
+    text-decoration:none;
+    transition: color .2s;
+  }
+  .contact-list a:hover{ color:#fff; text-decoration: underline; }
+
+  .works-inner{
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(14px, 2.2vh, 22px);
+    padding: 8vh 5vw 5vh;
+  }
+  .works-title{
+    font-size: clamp(1.2rem, 3vh, 1.8rem);
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-shadow: 0 4px 24px rgba(0,0,0,.5);
+  }
+  .works-grid{
+    width: min(960px, 94vw);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px, 1.4vw, 16px);
+  }
+  @media (max-width: 720px){
+    .works-grid{ grid-template-columns: 1fr; }
+  }
+  .project{
+    padding: clamp(14px, 2.2vh, 22px);
+    text-align: left;
+  }
+  .project .icon{
+    font-size: clamp(1.4rem, 3vh, 2rem);
+    margin-bottom: 8px;
+    position: relative; z-index:1;
+  }
+  .project h4{
+    position: relative; z-index:1;
+    font-size: clamp(.9rem, 1.8vh, 1.05rem);
+    margin-bottom: 6px;
+  }
+  .project p{
+    position: relative; z-index:1;
+    font-size: clamp(.75rem, 1.55vh, .88rem);
+    line-height: 1.7;
+    color: rgba(255,255,255,.75);
+  }
+
+  [data-anim]{
+    opacity: 0;
+    animation-duration: .85s;
+    animation-timing-function: cubic-bezier(.22,.9,.28,1);
+    animation-fill-mode: both;
+    will-change: transform, opacity;
+  }
+
+  .avatar-wrap[data-anim]{
+    animation-name: slideDown;
+    animation-delay: .05s;
+  }
+  @keyframes slideDown{
+    from{ opacity:0; transform: translateY(-110px) scale(.88); filter: blur(8px); }
+    to  { opacity:1; transform: translateY(0) scale(1);       filter: blur(0);   }
+  }
+
+  .name[data-anim]   { animation-name: fadeIn; animation-delay: .38s; }
+  .tagline[data-anim]{ animation-name: fadeIn; animation-delay: .48s; }
+  @keyframes fadeIn{
+    from{ opacity:0; transform: translateY(12px); }
+    to  { opacity:1; transform: translateY(0);    }
+  }
+
+  .card-1[data-anim]{ animation-name: slideUp; animation-delay: .30s; }
+  .card-2[data-anim]{ animation-name: slideUp; animation-delay: .42s; }
+  @keyframes slideUp{
+    from{ opacity:0; transform: translateY(100px) scale(.94); filter: blur(8px); }
+    to  { opacity:1; transform: translateY(0) scale(1);       filter: blur(0);   }
+  }
+
+  .works-title[data-anim]{ animation-name: slideDown; animation-delay: .05s; }
+  .works-grid [data-anim]:nth-child(1){ animation-name: slideUp; animation-delay: .20s; }
+  .works-grid [data-anim]:nth-child(2){ animation-name: slideUp; animation-delay: .32s; }
+  .works-grid [data-anim]:nth-child(3){ animation-name: slideUp; animation-delay: .44s; }
+</style>
+</head>
+<body>
+
+  <div class="bg-layer"></div>
+
+  <div class="rotate-hint">
+    <div class="phone">📱</div>
+    <h2>请横屏浏览</h2>
+    <p>请关闭旋转锁定，横屏浏览本页面</p>
+  </div>
+
+  <div class="top-nav">
+    <button class="nav-btn active" data-page="home">主页</button>
+    <button class="nav-btn" data-page="works">作品</button>
+  </div>
+
+  <section class="page active" id="home">
+    <div class="home-inner">
+
+      <div class="avatar-wrap" data-anim>
+        <div class="avatar-blur"></div>
+        <div class="avatar-glow"></div>
+        <div class="avatar"></div>
+      </div>
+
+      <h1 class="name" data-anim>绯恋痕(河北第一处男)</h1>
+      <p class="tagline" data-anim>全栈工程师 安卓设备救砖刷机 </p>
+
+      <div class="cards">
+        <div class="glass card card-1" data-anim>
+          <h3><span>😋</span>神</h3>
+          <p>
+          在这个ai盛行的时代，我这个老艺术家还在坚持手搓代码，实属不易
+          救砖 刷机 以及各种疑难杂症看旁边的联系方式
+          </p>
+        </div>
+
+        <div class="glass card card-2" data-anim>
+          <h3><span>📮</span> </h3>
+          <ul class="contact-list">
+            <li><span>企鹅</span><a href="">2095018870备用3653893112</a></li>
+            <li><span>github</span><a href="https://github.com/vguhcfd55" target="_blank" rel="noopener">github.com</a></li>
+            <li><span>wechat</span><a href="#" target="_blank" rel="noopener">微信xiaolin6yh</a></li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="page" id="works">
+    <div class="works-inner">
+
+      <h2 class="works-title" data-anim>我的作品</h2>
+
+      <div class="works-grid">
+        <div class="glass project" data-anim>
+          <div class="icon"></div>
+          <h4>空</h4>
+          <p>空</p>
+        </div>
+        <div class="glass project" data-anim>
+          <div class="icon"></div>
+          <h4>空</h4>
+          <p>空</p>
+        </div>
+
+        <div class="glass project" data-anim>
+          <div class="icon"></div>
+          <h4>空</h4>
+          <p>空</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <script>
+    (function(){
+      const pages = document.querySelectorAll('.page');
+      const navBtns = document.querySelectorAll('.nav-btn');
+
+      function replayAnimations(root){
+        root.querySelectorAll('[data-anim]').forEach(function(el){
+          el.style.animation = 'none';
+          void el.offsetWidth;
+          el.style.animation = '';
+        });
+      }
+
+      function showPage(id){
+        pages.forEach(function(p){
+          const isActive = (p.id === id);
+          p.classList.toggle('active', isActive);
+          if (isActive) replayAnimations(p);
+        });
+        navBtns.forEach(function(b){
+          b.classList.toggle('active', b.dataset.page === id);
+        });
+      }
+
+      navBtns.forEach(function(btn){
+        btn.addEventListener('click', function(){
+          showPage(btn.dataset.page);
+        });
+      });
+
+      function tryLockLandscape(){
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          screen.orientation.lock('landscape').catch(function(){});
+        }
+      }
+      document.addEventListener('click', tryLockLandscape, { once: true });
+      document.addEventListener('touchstart', tryLockLandscape, { once: true, passive: true });
+    })();
+  </script>
+</body>
+</html>)
